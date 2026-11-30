@@ -62,19 +62,23 @@ type SavedRowWithListing = {
   user_id: string
   property_id: string
   created_at: string
-  properties: { title: string; description: string | null; city: string | null } | null
+  /** Many-to-one join: Supabase returns one object, but untyped clients may type it as a list. */
+  properties: ListingText | ListingText[] | null
 }
 
+type ListingText = { title: string; description: string | null; city: string | null }
+
 function toSavedProperty(row: SavedRowWithListing): SavedProperty {
+  const listing = Array.isArray(row.properties) ? row.properties[0] : row.properties
   return {
     id: row.id,
     user_id: row.user_id,
     property_id: row.property_id,
     created_at: row.created_at,
     listing: {
-      title: row.properties?.title ?? 'Untitled property',
-      description: row.properties?.description ?? null,
-      city: row.properties?.city ?? null,
+      title: listing?.title ?? 'Untitled property',
+      description: listing?.description ?? null,
+      city: listing?.city ?? null,
     },
   }
 }
@@ -121,7 +125,7 @@ async function findOwnSavedRow(
     console.error('[saved-properties] read failed:', error.message)
     return { row: null, error: true }
   }
-  return { row: (data as SavedRowWithListing | null) ?? null, error: false }
+  return { row: (data as unknown as SavedRowWithListing | null) ?? null, error: false }
 }
 
 /** Loader: the signed-in investor's shortlist only (session check + RLS + user filter). */
@@ -141,7 +145,7 @@ export const listSavedProperties = createServerFn({ method: 'GET' }).handler(
       return { ok: false, error: 'Could not load your saved properties.' }
     }
 
-    const rows = (data ?? []) as SavedRowWithListing[]
+    const rows = (data ?? []) as unknown as SavedRowWithListing[]
     const items = rows
       .filter((row) => savedRowBelongsToUser(row.user_id, session.userId))
       .map(toSavedProperty)
@@ -184,7 +188,7 @@ export const saveProperty = createServerFn({ method: 'POST' })
       return { ok: false, error: 'Could not save this property.' }
     }
 
-    const row = inserted as SavedRowWithListing | null
+    const row = inserted as unknown as SavedRowWithListing | null
     if (!row || !savedRowBelongsToUser(row.user_id, session.userId)) {
       return { ok: false, error: 'Could not save this property.' }
     }
