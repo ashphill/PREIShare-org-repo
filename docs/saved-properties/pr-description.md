@@ -53,7 +53,7 @@ Rehearsal result (from `docs/saved-properties/demo-rehearsal.md` only), on `http
 
 Source: `.github/workflows/pr-ci.yml`. Do not edit that file. Do not add a workflow.
 
-Workflow name copied from that file: `PR CI`. Job: `ci`, named "Install, lint, typecheck, test, build".
+Job: `quality` (the course name for this check). In `.github/workflows/pr-ci.yml` it is the one existing job, and GitHub shows its status check as "Install, lint, typecheck, test, build" (that is the check branch protection requires).
 
 These existing checks must pass:
 
