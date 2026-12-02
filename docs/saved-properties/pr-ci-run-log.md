@@ -54,9 +54,10 @@ No earlier failure.
 ## Log commit after the green feature run
 Pushing this file starts another pr-ci run. The log commit is not the feature SHA above.
 
-- Log commit SHA: recorded in the follow-up commit below, after this file is committed
-- Newest quality run after the log push: recorded below
-- Newest quality result: recorded below
+- Log commit SHA: 8a63e666d664fdcc7d9fb663739e31290b28aa2a ("Record green pr-ci run for Saved Properties")
+- Newest quality run after the log push: https://github.com/ashphill/PREIShare-org-repo/actions/runs/46810160133 (event `pull_request`, synchronize)
+- Newest quality result: passed (install, lint, typecheck, test, build all passed)
+- This line was added in one more small commit, which starts its own PR CI run; check the pull request's Checks tab for that newest run.
 
 ## What this step did not do
 - Did not add a second workflow file.
