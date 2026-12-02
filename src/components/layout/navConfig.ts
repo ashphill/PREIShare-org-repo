@@ -7,6 +7,7 @@ export type DashboardPath =
   | '/dashboard/listings'
   | '/dashboard/deals'
   | '/dashboard/profile'
+  | '/saved'
 
 export type NavItemConfig = {
   label: string
@@ -20,6 +21,7 @@ export const dashboardNavItems: NavItemConfig[] = [
   { label: 'Listings', path: '/dashboard/listings', title: 'Your property listings' },
   { label: 'Deals', path: '/dashboard/deals', title: 'Open deals' },
   { label: 'Profile', path: '/dashboard/profile', title: 'Your profile' },
+  { label: 'Saved', path: '/saved', title: 'Saved properties' },
 ]
 
 /** Strip a trailing slash so "/dashboard/" and "/dashboard" match. */

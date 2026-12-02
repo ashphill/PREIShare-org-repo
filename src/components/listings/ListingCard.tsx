@@ -1,6 +1,7 @@
 // Presentational card for one property listing.
 // Props in, markup out: no data fetching, no Supabase client, no env access.
 import type { PropertyListingRow } from '../../lib/supabase/types'
+import { SavePropertyButton } from './SavePropertyButton'
 
 export type ListingCardProps = {
   listing: PropertyListingRow
@@ -60,6 +61,8 @@ export function ListingCard({ listing }: ListingCardProps) {
       <p className="text-base font-semibold">{formatPrice(listing.asking_price, listing.currency)}</p>
 
       {listing.summary ? <p className="text-sm">{listing.summary}</p> : null}
+
+      <SavePropertyButton propertyId={listing.id} initiallySaved={false} />
     </article>
   )
 }

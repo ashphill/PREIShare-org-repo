@@ -2,24 +2,16 @@
 // Simple semantic property search page for the PREIshare demo.
 // Browser code only: it POSTs the query to /api/properties/search and DISPLAYS what comes back.
 // It never re-sorts, re-scores, filters or invents results: order and similarity come from the server.
+// The results list (with a Save button per hit) is drawn by src/components/search/SearchResults.tsx.
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
+import { SearchResults } from '../components/search/SearchResults'
+import type { SearchResult } from '../components/search/SearchResults'
 
 export const Route = createFileRoute('/search')({
   component: PropertySearchPage,
 })
-
-/** Shape of each result in the API response (matches PropertyMatch on the server). */
-type SearchResult = {
-  id: string
-  title: string
-  description: string
-  city: string | null
-  property_type: string | null
-  price: number | null
-  similarity: number
-}
 
 type SearchResponse = { query?: string; results?: SearchResult[]; error?: string }
 
@@ -31,17 +23,6 @@ const EXAMPLE_QUERIES = [
   'family-friendly home close to good schools',
   'downtown condo walkable to restaurants',
 ]
-
-const SNIPPET_LENGTH = 160
-
-function snippet(text: string): string {
-  return text.length > SNIPPET_LENGTH ? `${text.slice(0, SNIPPET_LENGTH).trimEnd()}…` : text
-}
-
-function formatPrice(price: number | null): string | null {
-  if (price === null) return null
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(price)
-}
 
 function PropertySearchPage() {
   const [query, setQuery] = useState('')
@@ -169,30 +150,7 @@ function PropertySearchPage() {
               Top {results.length} for “{submittedQuery}”, best match first. Similarity is from the server: higher
               means closer in meaning.
             </p>
-            <ol className="divide-y divide-[var(--line)] rounded-xl border border-[var(--line)]" aria-label="Search results">
-              {results.map((result, index) => {
-                const details = [result.city, result.property_type, formatPrice(result.price)].filter(Boolean)
-                return (
-                  <li key={result.id} className="flex gap-3 px-4 py-3">
-                    <span className="mt-0.5 w-6 shrink-0 text-sm font-semibold text-[var(--sea-ink-soft)]">
-                      {index + 1}.
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="font-semibold">{result.title}</p>
-                        <span className="shrink-0 rounded-full border border-[var(--line)] px-2 py-0.5 text-xs font-semibold">
-                          Similarity {typeof result.similarity === 'number' ? result.similarity.toFixed(3) : '—'}
-                        </span>
-                      </div>
-                      {details.length > 0 ? (
-                        <p className="text-xs text-[var(--sea-ink-soft)]">{details.join(' · ')}</p>
-                      ) : null}
-                      <p className="mt-1 text-sm">{snippet(result.description)}</p>
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
+            <SearchResults results={results} />
           </>
         ) : null}
       </section>
