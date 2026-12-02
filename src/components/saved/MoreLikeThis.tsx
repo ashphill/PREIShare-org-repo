@@ -8,8 +8,10 @@
 //   forwards to it (the browser never sees embedding keys or Supabase clients).
 // - Input is one listing id (propertyId). The server reads that listing's title + description
 //   from the shared properties catalog (the same text the listings were embedded from) and
-//   searches with it, so the closest matches are listings that read alike. A SavedProperty can
-//   be passed too, so its already-loaded text is reused instead of looked up again.
+//   searches with it, so the closest matches are listings that read alike.
+// - Cost guard: only a signed-in user (requireSessionUser) can trigger the paid embedding call,
+//   and the server never accepts free text from the browser, so the searched text is always a
+//   real listing's own title + description, capped at MAX_TEXT_LENGTH characters.
 // - It never reads saved_properties to see what other investors saved, adds no SQL, no new
 //   match function and no embedding column.
 // - The current property is dropped from the results, the list is capped at 3, and an
@@ -20,33 +22,38 @@ import type { SavedProperty } from '../../types/saved-property'
 import { searchPropertiesByText } from '../../lib/property-search'
 import type { PropertyMatch } from '../../lib/property-search'
 import { createSupabaseServerClient } from '../../lib/supabase.server'
+import { requireSessionUser } from '../../lib/auth/session'
 
 const MAX_SIMILAR = 3
+/** Same limit as /api/properties/search, so one call can never embed an unbounded amount of text. */
+const MAX_TEXT_LENGTH = 500
 
-type SimilarInput = { propertyId: string; text?: string }
+type SimilarInput = { propertyId: string }
 
 /** Thin server wrapper: forwards to the existing helper only, then drops the current property and caps the list. */
 const findSimilarProperties = createServerFn({ method: 'POST' })
   .validator((input: unknown) => input as SimilarInput)
   .handler(async ({ data }): Promise<PropertyMatch[]> => {
+    // Signed-in users only: the embedding call below costs money.
+    const session = await requireSessionUser()
+    if (!session) return []
+
     const propertyId = typeof data?.propertyId === 'string' ? data.propertyId.trim() : ''
     if (!propertyId) return []
-    let text = typeof data?.text === 'string' ? data.text.trim() : ''
-    if (!text) {
-      // Read the listing's own text from the shared properties catalog (public read-only RLS).
-      // This never touches saved_properties, so no one else's shortlist is read.
-      const { data: listing, error } = await createSupabaseServerClient()
-        .from('properties')
-        .select('title, description')
-        .eq('id', propertyId)
-        .maybeSingle()
-      if (error) {
-        console.error('[more-like-this] listing lookup failed:', error.message)
-        throw new Error('Similar listings could not be loaded.')
-      }
-      if (!listing) return []
-      text = [listing.title, listing.description].filter(Boolean).join('\n\n')
+    // Read the listing's own text from the shared properties catalog (public read-only RLS).
+    // Browser-sent text is never used. This never touches saved_properties, so no one else's
+    // shortlist is read.
+    const { data: listing, error } = await createSupabaseServerClient()
+      .from('properties')
+      .select('title, description')
+      .eq('id', propertyId)
+      .maybeSingle()
+    if (error) {
+      console.error('[more-like-this] listing lookup failed:', error.message)
+      throw new Error('Similar listings could not be loaded.')
     }
+    if (!listing) return []
+    const text = [listing.title, listing.description].filter(Boolean).join('\n\n').slice(0, MAX_TEXT_LENGTH).trim()
     if (!text) return []
     // Ask for one extra so we still have up to 3 after removing the property itself.
     const matches = await searchPropertiesByText(text, MAX_SIMILAR + 1)
@@ -56,12 +63,11 @@ const findSimilarProperties = createServerFn({ method: 'POST' })
 type MoreLikeThisProps = {
   /** The listing to find neighbours for: a saved row's `property_id` (src/types/saved-property.ts). */
   propertyId: string
-  /** Optional: the saved row, so its already-loaded listing text is reused. */
+  /** Optional: the saved row (kept for callers; the server always reads the listing text itself). */
   saved?: SavedProperty
 }
 
-export function MoreLikeThis({ propertyId, saved }: MoreLikeThisProps) {
-  const text = saved ? [saved.listing.title, saved.listing.description ?? ''].filter(Boolean).join('\n\n') : ''
+export function MoreLikeThis({ propertyId }: MoreLikeThisProps) {
   const [items, setItems] = useState<PropertyMatch[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
 
@@ -71,7 +77,7 @@ export function MoreLikeThis({ propertyId, saved }: MoreLikeThisProps) {
     async function loadSimilar() {
       setStatus('loading')
       try {
-        const matches = await findSimilarProperties({ data: text ? { propertyId, text } : { propertyId } })
+        const matches = await findSimilarProperties({ data: { propertyId } })
         // Belt and braces: never show the saved property as its own match, never more than 3.
         const others = matches.filter((row) => row.id !== propertyId).slice(0, MAX_SIMILAR)
         if (!ignore) {
@@ -87,7 +93,7 @@ export function MoreLikeThis({ propertyId, saved }: MoreLikeThisProps) {
     return () => {
       ignore = true
     }
-  }, [propertyId, text])
+  }, [propertyId])
 
   if (status === 'loading') {
     return <p className="text-sm text-[var(--sea-ink-soft)]">Looking for similar listings…</p>
