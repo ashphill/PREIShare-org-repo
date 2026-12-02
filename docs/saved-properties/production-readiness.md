@@ -35,7 +35,7 @@ If that adapter is missing, the build can still succeed and every route can 404.
 - Current branch: `feature/saved-properties` (from `git branch --show-current`).
 - This feature branch is not what Production serves. Topic 2 must open a pull request, wait for a green `pr-ci` check, and get a human review before anyone merges to `main`.
 - A healthy Production URL today does **not** mean `/saved` is live. Until the merge, `/saved` on Production is expected to show the app's not-found page.
-- The `saved_properties` migration (`supabase/migrations/20260415000000_saved_properties.sql`) must also be applied to the existing Supabase project before the shortlist can work on Production; `docs/saved-properties/data-model.md` records its apply status.
+- The `saved_properties` migration (`supabase/migrations/20260415000000_saved_properties.sql`) was applied to the existing Supabase project on 2026-12-01; `docs/saved-properties/data-model.md` records its apply status.
 
 ## Secrets stay out of git
 

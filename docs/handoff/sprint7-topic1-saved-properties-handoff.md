@@ -55,7 +55,7 @@ In everyday words: the database itself only ever hands an investor their own sav
 
 - Until topic 2 merges, the public site will not show this feature. Today the Production site loads normally, but there is no Saved page yet.
 - Two investors must never see each other's saves. The database rule is what enforces that, not a hidden button.
-- If the new database change has not been applied to the live database, Save can fail after the website updates. As of this note it is recorded as "Not applied yet" in `docs/saved-properties/data-model.md`; topic 2 confirms it with whoever manages Supabase. Keys stay in the host dashboard, not in git.
+- If the new database change were missing from the live database, Save would fail after the website updates. It was applied to the existing Supabase project on 2026-12-01 (recorded in `docs/saved-properties/data-model.md`); topic 2 should still confirm the `saved_properties` table shows with RLS enabled before merging. Keys stay in the host dashboard, not in git.
 - The Save button on the dashboard's own listing cards cannot save yet, because those cards show sponsor listings, while the shortlist points at the searchable property catalog. Saving works from search results. A sponsor will see a short "could not update" message on those dashboard cards.
 - A visitor who is signed out and clicks Save sees a "please sign in" message instead of being taken to the login page.
 

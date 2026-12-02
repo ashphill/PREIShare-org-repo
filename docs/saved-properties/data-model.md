@@ -51,7 +51,7 @@ Policy style (enable RLS, `to authenticated`, `(select auth.uid())`, drop-then-c
 ## Apply status
 
 - Existing Supabase project label only (no URL with a key, no password): PREIshare (the project this app already uses)
-- Applied / Not applied yet: Not applied yet
+- Applied / Not applied yet: Applied on 2026-12-01 by Ashton Phillips in the Supabase SQL Editor of the existing project (reviewed SQL from this migration, run once)
 - New Supabase project created: no
 
 ## Risks
