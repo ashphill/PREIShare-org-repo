@@ -22,19 +22,11 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { requireSessionUser } from '../lib/auth/session'
 import { createServerSupabaseClient } from '../lib/supabase.server'
 import type { SavedProperty } from '../types'
+import { savedRowBelongsToUser } from './saved-properties-ownership'
 
-/**
- * Pure ownership check (no database, no server wrapper).
- * False when either id is missing, null, undefined or empty; true only when both are the same string.
- */
-export function savedRowBelongsToUser(
-  rowUserId: string | null | undefined,
-  sessionUserId: string | null | undefined,
-): boolean {
-  if (typeof rowUserId !== 'string' || rowUserId.length === 0) return false
-  if (typeof sessionUserId !== 'string' || sessionUserId.length === 0) return false
-  return rowUserId === sessionUserId
-}
+// The pure ownership rule lives in a dependency-free file so the Node test runner can load it.
+// Re-exported here, so callers still import savedRowBelongsToUser from this module.
+export { savedRowBelongsToUser }
 
 export type ListSavedResult =
   | { ok: true; items: SavedProperty[] }
