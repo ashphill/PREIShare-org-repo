@@ -69,7 +69,7 @@ Decision: left to the human reviewer. Advisory only.
 
 The human, not the assistant, writes this section.
 
-- Finding 1 (money, MoreLikeThis server function): accepted — human reason: I opened `src/components/saved/MoreLikeThis.tsx`. `findSimilarProperties` really has no `requireSessionUser()` call and no length cap on `text`, and each call runs a paid embedding request through `searchPropertiesByText`. The existing `/api/properties/search` route caps queries at 500 characters; this one does not. This is a real cost exposure that needs a fix (require a session and cap the text) before merge.
+- Finding 1 (money, MoreLikeThis server function): accepted — human reason: I opened `src/components/saved/MoreLikeThis.tsx`. `findSimilarProperties` had no `requireSessionUser()` call and no length cap on `text`, and each call runs a paid embedding request through `searchPropertiesByText`. Fixed in commit ec66e44 ("Require sign-in and cap text for More like this embedding calls"): the server function now returns nothing unless `requireSessionUser()` finds a signed-in user, ignores any text sent by the browser, and embeds only the listing's own title and description, capped at 500 characters (the same limit as `/api/properties/search`). PR CI passed on that commit: https://github.com/ashphill/PREIShare-org-repo/actions/runs/46812579248.
 - Finding 2 (other, two client names): rejected — human reason: I opened `src/lib/supabase.server.ts`. It has `export const createSupabaseServerClient = createServerSupabaseClient`, so both names are the same function. Called with no token, it uses the public anon key, and `properties` already has a public read-only policy from Sprint 5, so the listing lookup does not use a service-role key and does not touch `saved_properties`.
 - Finding 3 (product intent, "Save" label on already-saved items): accepted as a known limit — human reason: true on `/search` and listing cards; saving again returns the existing row and creates no duplicate, and `/saved` shows the correct "Saved — Remove" label. Acceptable for this sprint, recorded as a follow-up.
 - Not-found notes: I still walked the checklist myself (below); the assistant's not-found notes are not used as evidence.
@@ -88,9 +88,9 @@ Marked by: Ashton Phillips (`ashphill`), human reviewer. Exactly one outcome per
 
 ### Money
 
-- Outcome: needs-info
-- What I opened: `src/components/saved/MoreLikeThis.tsx`, `src/lib/property-search.ts`
-- Money words found: no prices are stored or changed; the listing price is only displayed as before. The money risk is cost: `findSimilarProperties` can trigger paid embedding calls without a sign-in check or a text-length cap (AI finding 1, accepted). Needs a fix before merge.
+- Outcome: pass
+- What I opened: `src/components/saved/MoreLikeThis.tsx` (after fix commit ec66e44), `src/lib/property-search.ts`
+- Money words found: no prices are stored or changed; the listing price is only displayed as before. The cost risk from AI finding 1 (paid embedding calls without sign-in or a length cap) is fixed in ec66e44: sign-in required, no browser-sent text, 500-character cap. PR CI is green on that commit (run 46812579248).
 
 ### Privacy
 
@@ -115,6 +115,6 @@ Marked by: Ashton Phillips (`ashphill`), human reviewer. Exactly one outcome per
 
 ## Gate result
 
-- Any section fail or needs-info: yes (money needs-info, privacy needs-info)
-- Ready for the later merge step: no. pr-ci is green, but money and privacy are needs-info and no second human has checked privacy.
+- Any section fail or needs-info: yes (privacy needs-info)
+- Ready for the later merge step: no. pr-ci is green and sign-in, money and product intent pass, but privacy is needs-info until a second human (not the author) checks it.
 - Merge clicked in this step: no
