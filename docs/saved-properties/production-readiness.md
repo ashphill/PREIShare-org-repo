@@ -12,7 +12,7 @@ Status: notes only. The Saved Properties shortlist is not live on Production unt
 
 - Production URL: `https://prei-share-org-repo-one.vercel.app` (copied from `docs/vercel-hobby-setup.md`).
 - Use this stable Production URL for later checks. Do not use localhost, a Vercel dashboard URL, or a Preview URL (an address that includes a branch name or a long git hash).
-- What I saw when I opened that URL: not re-checked from the agent's machine while writing this note (its network cannot reach the site). Last recorded check in `docs/vercel-hobby-setup.md`: pass, the real app loads with no 404. Re-open the URL in a browser before topic 2 and record the result here.
+- What I saw when I opened that URL (2026-12-01, in a browser): the app rendered, not a 404. The PREIshare home page loaded with the header (Home, About, Docs), the "Investor dashboard shell" card and the "Open investor dashboard" button. No Saved page was expected, because that code is still on the feature branch.
 
 ## What "healthy Production" means
 
