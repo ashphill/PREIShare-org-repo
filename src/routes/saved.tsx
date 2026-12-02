@@ -74,7 +74,7 @@ function SavedPage() {
                   <SavePropertyButton propertyId={item.property_id} initiallySaved />
                 </div>
                 {item.listing.description ? <p className="mt-2 text-sm">{item.listing.description}</p> : null}
-                <MoreLikeThis saved={item} />
+                <MoreLikeThis propertyId={item.property_id} saved={item} />
               </li>
             ))}
           </ul>
