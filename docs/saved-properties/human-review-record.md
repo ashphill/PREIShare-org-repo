@@ -19,7 +19,7 @@ This file is the human gate for the open Saved Properties pull request. It does 
 - Maintainer: Ashton Phillips (`ashphill`)
 - AI assistant: advisor only. Cannot approve. Cannot merge. Cannot declare PREIshare safe.
 - Reviewer and maintainer are the same person: yes. Ashton Phillips is the author, the human reviewer, and the maintainer for this course repository, as docs/ci/pr-approval-roles.md records.
-- Privacy is touched, so the author is not the only human on the privacy outcome: no second human has checked privacy yet, so privacy is marked needs-info below.
+- Privacy is touched, so the author is not the only human on the privacy outcome: yes. Aspen, a second person who is not the author, checked privacy (see Privacy below).
 
 ## AI suggested — not a decision
 
@@ -94,11 +94,11 @@ Marked by: Ashton Phillips (`ashphill`), human reviewer. Exactly one outcome per
 
 ### Privacy
 
-- Outcome: needs-info
+- Outcome: pass
 - Human statement: another investor must not see this shortlist
 - What I opened: `supabase/migrations/20260415000000_saved_properties.sql` (RLS on, anon revoked, all four policies use `user_id = (select auth.uid())`, insert and update use `WITH CHECK`), `src/server/saved-properties.ts` (user id from the session only; a browser-sent user id is refused), and the `/saved` screen during the rehearsal.
 - Who may see a row: the signed-in investor who owns it, not a different investor
-- Second human who checked this, if outcome is pass: none yet. I am the author, and the two-investor check in `docs/saved-properties/demo-rehearsal.md` was not run, so this stays needs-info until a different person checks it.
+- Second human who checked this, if outcome is pass: Aspen (not the author). As reported to the reviewer by Ashton on 2026-12-01: Aspen signed in with a different account, opened `/saved`, and did not see Ashton's saved property ("Rustic woodland retreat on the river").
 - AI "looks fine" used as evidence: no
 
 ### Product intent
@@ -115,6 +115,6 @@ Marked by: Ashton Phillips (`ashphill`), human reviewer. Exactly one outcome per
 
 ## Gate result
 
-- Any section fail or needs-info: yes (privacy needs-info)
-- Ready for the later merge step: no. pr-ci is green and sign-in, money and product intent pass, but privacy is needs-info until a second human (not the author) checks it.
+- Any section fail or needs-info: no
+- Ready for the later merge step: yes. pr-ci is green, sign-in, money, privacy and product intent all pass, and a second human (Aspen) checked privacy.
 - Merge clicked in this step: no
